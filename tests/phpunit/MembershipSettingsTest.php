@@ -45,6 +45,24 @@ class MembershipSettingsTest extends CRM_Membership_TestBase {
     CRM_Membership_Settings::getSettings()->setSetting('unknown_setting', 1);
   }
 
+  public function testDefaultSyncMappingIsKeyedByFinancialType(): void {
+    $financialTypeId = (int) CRM_Core_PseudoConstant::getKey('CRM_Contribute_BAO_Contribution', 'financial_type_id', 'Member Dues');
+    $organizationId = (int) civicrm_api3('Contact', 'create', ['contact_type' => 'Organization', 'organization_name' => 'Member Org'])['id'];
+    $membershipTypeId = (int) civicrm_api3('MembershipType', 'create', [
+      'name' => 'Default Mapping',
+      'member_of_contact_id' => $organizationId,
+      'financial_type_id' => $financialTypeId,
+      'duration_unit' => 'year',
+      'duration_interval' => 1,
+      'period_type' => 'rolling',
+    ])['id'];
+
+    $mapping = CRM_Membership_Settings::getSettings()->getSyncMapping();
+
+    self::assertNotSame($financialTypeId, $membershipTypeId);
+    self::assertContains($membershipTypeId, $mapping[$financialTypeId] ?? []);
+  }
+
   public function testMigrateLegacySettings(): void {
     Civi::settings()->set(CRM_Membership_Settings::LEGACY_SETTING, [
       'sync_mapping' => ['2' => ['1', '2']],

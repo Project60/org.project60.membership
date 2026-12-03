@@ -391,8 +391,8 @@ class CRM_Membership_Settings {
        ['is_active' => 1, 'option.limit' => 9999]);
     if ((int) $membership_types['is_error'] === 0) {
       foreach ($membership_types['values'] as $membership_type) {
-        $key = $membership_type['id'];
-        $value = $membership_type['financial_type_id'];
+        $key = $membership_type['financial_type_id'];
+        $value = $membership_type['id'];
         if ((int) $key !== 0 && (int) $value !== 0) {
           if (isset($mapping[$key])) {
             $mapping[$key][] = $value;

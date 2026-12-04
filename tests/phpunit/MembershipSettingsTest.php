@@ -36,6 +36,15 @@ class MembershipSettingsTest extends CRM_Membership_TestBase {
     self::assertSame(400, Civi::settings()->get('p60_membership_sync_range'));
   }
 
+  public function testLiveStatusIdsDefaultToCurrentMemberStatuses(): void {
+    $expected = [];
+    foreach (['New', 'Current', 'Grace'] as $name) {
+      $expected[] = (int) CRM_Core_PseudoConstant::getKey('CRM_Member_BAO_Membership', 'status_id', $name);
+    }
+
+    self::assertEqualsCanonicalizing($expected, CRM_Membership_Settings::getSettings()->getLiveStatusIDs());
+  }
+
   public function testUnknownKeyReturnsNull(): void {
     self::assertNull(CRM_Membership_Settings::getSettings()->getSetting('annual_amount_raw_field'));
   }

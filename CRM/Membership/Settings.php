@@ -15,6 +15,7 @@
 +--------------------------------------------------------*/
 declare(strict_types = 1);
 
+use Civi\Api4\MembershipStatus;
 use Civi\Core\SettingsMetadata;
 use CRM_Membership_ExtensionUtil as E;
 
@@ -356,14 +357,19 @@ class CRM_Membership_Settings {
 
   /**
    * Get the IDs of the 'live' statuses, i.e. the ones that can be assigned payments
-   *  Default is 1,2,3 (new, current, grace)
+   *  Default is the active statuses counting as current membership (new, current, grace)
    *
    * @return array
    */
   public function getLiveStatusIDs() {
     $status_ids = $this->getSetting('live_statuses');
     if (!is_array($status_ids) || $status_ids === []) {
-      return [1, 2, 3];
+      return MembershipStatus::get(FALSE)
+        ->addSelect('id')
+        ->addWhere('is_current_member', '=', TRUE)
+        ->addWhere('is_active', '=', TRUE)
+        ->execute()
+        ->column('id');
     }
     else {
       return $status_ids;

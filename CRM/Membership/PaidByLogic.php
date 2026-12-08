@@ -15,6 +15,7 @@
 +--------------------------------------------------------*/
 declare(strict_types = 1);
 
+use Civi\Api4\SepaMandate;
 use CRM_Membership_ExtensionUtil as E;
 
 /**
@@ -168,20 +169,14 @@ class CRM_Membership_PaidByLogic {
       // if CiviSEPA is present
       if (function_exists('sepa_civicrm_install')) {
         // check if it's a SEPA Mandate
-        $mandate = NULL;
-        try {
-          $mandate = civicrm_api3('SepaMandate', 'getsingle', [
-            'entity_id'    => $contribution_recur['id'],
-            'entity_table' => 'civicrm_contribution_recur',
-          ]);
-        }
-        catch (Exception $ex) {
-          // @ignoreException
-          // seems it's no (valid) mandate after all...
-        }
-        if ($mandate) {
+        $mandates = SepaMandate::get(FALSE)
+          ->addSelect('id')
+          ->addWhere('entity_table', '=', 'civicrm_contribution_recur')
+          ->addWhere('entity_id', '=', $contribution_recur['id'])
+          ->execute();
+        if ($mandates->count() === 1) {
           // no seconds due to SEPA-Bug
-          CRM_Sepa_BAO_SEPAMandate::terminateMandate($mandate['id'], date('Ymd'),
+          CRM_Sepa_BAO_SEPAMandate::terminateMandate($mandates->single()['id'], date('Ymd'),
               E::ts('Connected membership [%1] was ended.', [1 => $membership_id]));
           // our work here is done
           return;

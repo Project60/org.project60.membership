@@ -135,14 +135,16 @@ class CRM_Membership_FeeChangeLogic {
         if ($amount_increase) {
           // there has been a change - create activity
           try {
+            $target_ids = array_intersect($before_record['contact_ids'], $after_record['contact_ids']);
             $activity_data = [
               'activity_type_id'   => $this->getActivityTypeID(),
-              'target_id'          => array_intersect($before_record['contact_ids'], $after_record['contact_ids']),
+              'target_id'          => $target_ids,
               'subject'            => ($amount_increase > 0)
               ? E::ts('Membership Fee Increase')
               : E::ts('Membership Fee Reduction'),
               'activity_date_time' => date('YmdHis', strtotime("$date")),
-              'source_contact_id'  => CRM_Core_Session::getLoggedInContactID(),
+              // Without a session (cron, cv), the membership's contact, as core's membership log does.
+              'source_contact_id'  => CRM_Core_Session::getLoggedInContactID() ?? reset($target_ids),
               'source_record_id'   => reset($after_record['membership_ids']),
 
                 // custom data
@@ -157,6 +159,8 @@ class CRM_Membership_FeeChangeLogic {
             CRM_Membership_CustomData::resolveCustomFields($activity_data);
 
             // create activity
+            // A savepoint of its own: a failure here must not roll back the membership write.
+            $activity_data['is_transactional'] = 'nest';
             civicrm_api3('Activity', 'create', $activity_data);
           }
           catch (Exception $ex) {

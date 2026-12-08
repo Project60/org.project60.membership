@@ -1801,6 +1801,12 @@ parameters:
 			path: CRM/Membership/PaidByLogic.php
 
 		-
+			message: '#^Call to static method get\(\) on an unknown class Civi\\Api4\\SepaMandate\.$#'
+			identifier: class.notFound
+			count: 1
+			path: CRM/Membership/PaidByLogic.php
+
+		-
 			message: '#^Call to static method terminateMandate\(\) on an unknown class CRM_Sepa_BAO_SEPAMandate\.$#'
 			identifier: class.notFound
 			count: 1
@@ -2247,7 +2253,7 @@ parameters:
 		-
 			message: '#^Only booleans are allowed in an if condition, array\|int\|null given\.$#'
 			identifier: if.condNotBoolean
-			count: 2
+			count: 1
 			path: CRM/Membership/PaidByLogic.php
 
 		-

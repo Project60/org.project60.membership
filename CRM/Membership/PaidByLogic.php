@@ -872,6 +872,9 @@ class CRM_Membership_PaidByLogic {
     $unit_month = "IF(recur.frequency_unit = 'month', (recur.amount * 12.0 / recur.frequency_interval), {$unit_year})";
     $current_annual = "IF(recur.id IS NULL, 0.0, {$unit_month})";
 
+    // only memberships paid via a recurring contribution have values to derive
+    $wheres[] = 'recur.id IS NOT NULL';
+
     // UPDATE installment_amount_field
     if (isset($derived_fields['installment_amount_field'])) {
       $joins[] = "LEFT JOIN {$derived_fields['installment_amount_field']['table_name']} installment_amount"

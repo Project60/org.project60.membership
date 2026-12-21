@@ -181,7 +181,7 @@ class CRM_Membership_PaidByLogic {
         }
         if ($mandate) {
           // no seconds due to SEPA-Bug
-          CRM_Sepa_BAO_SEPAMandate::terminateMandate($mandate['id'], date('Ymd'),
+          CRM_Sepa_BAO_SEPAMandate::terminateMandate((int) $mandate['id'], date('Ymd'),
               E::ts('Connected membership [%1] was ended.', [1 => $membership_id]));
           // our work here is done
           return;
